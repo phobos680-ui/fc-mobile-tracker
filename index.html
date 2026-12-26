@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b2a">
+<meta name="description" content="Your personal FC Mobile H2H lifetime career tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FC Mobile • Career Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#071521;--panel:#102637;--panel2:#153247;--line:#25465b;--muted:#9bb2c2;--text:#f3f8fb;--green:#45e0a0;--red:#ff7181;--gold:#f6c85f;--blue:#6bbcff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#16435a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1050px;margin:auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 22px}.brand{display:flex;align-items:center;gap:12px}.ball{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#45e0a0,#1b9c83);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 28px #1b9c8350}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.16em}.brand h1{font-size:19px;line-height:1.15;margin:3px 0 0}.tag{font-size:11px;border:1px solid #28664f;color:var(--green);padding:5px 9px;border-radius:99px;font-weight:800}
+.hero{background:linear-gradient(125deg,#12384a,#102638 58%,#163b3c);border:1px solid #2a5663;border-radius:22px;padding:20px;margin-bottom:15px;position:relative;overflow:hidden}.hero:after{content:"⚽";position:absolute;font-size:125px;opacity:.06;right:12px;top:0;transform:rotate(-20deg)}.hero h2{margin:0 0 4px;font-size:14px;color:#c1d5df;letter-spacing:.08em}.hero p{margin:0;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:19px}.stat{background:#071b2a80;border:1px solid #ffffff14;border-radius:15px;padding:13px;min-width:0}.stat small{display:block;color:#a9c0cd;font-size:10px;letter-spacing:.08em;font-weight:800}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:3px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.panel{background:linear-gradient(180deg,#102637,#0d2130);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:14px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel h3{margin:0;font-size:15px}.muted{color:var(--muted)}.small{font-size:12px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0 2px;padding-bottom:4px}.tab{border:1px solid var(--line);background:#0d2231;color:#b8cbd6;padding:9px 14px;border-radius:99px;white-space:nowrap;font-weight:700;font-size:12px}.tab.active{background:var(--green);color:#06251d;border-color:var(--green)}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:800;background:var(--green);color:#06251d}.btn.secondary{background:#19394d;color:var(--text);border:1px solid #31566b}.btn.danger{background:#482431;color:#ffc0c8;border:1px solid #79404d}.btn:disabled{opacity:.5;cursor:not-allowed}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#adc1cd;font-weight:800;letter-spacing:.04em}.field input,.field select{width:100%;background:#071b2a;border:1px solid #315064;color:var(--text);padding:12px;border-radius:11px;outline:none}.field input:focus,.field select:focus{border-color:var(--green)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.hint{font-size:11px;color:var(--muted);margin:9px 0 0}.hidden{display:none!important}
+.record{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1px solid #203e50;padding:12px 0}.record:last-child{border:0}.score{font-size:20px;font-weight:900;letter-spacing:.02em}.result{font-size:10px;font-weight:900;letter-spacing:.08em;padding:4px 8px;border-radius:99px;display:inline-block}.W{color:var(--green);background:#174936}.D{color:var(--gold);background:#4a3c1b}.L{color:var(--red);background:#4b2630}
+.empty{text-align:center;padding:28px 10px;color:var(--muted)}.empty b{display:block;color:#dce8ee;margin-bottom:5px}
+.barwrap{height:10px;background:#071722;border-radius:99px;overflow:hidden;display:flex;margin:12px 0 7px}.barwrap span{height:100%}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.footer{font-size:11px;color:#7993a3;text-align:center;margin:24px 0 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e7fff4;color:#073425;padding:11px 16px;border-radius:12px;font-weight:800;box-shadow:0 8px 30px #0008;z-index:5}
+@media(max-width:620px){.app{padding:14px 12px 35px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:25px}.hero{padding:17px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="ball">⚽</div><div><div class="eyebrow">YOUR FOOTBALL LEGACY</div><h1>FC MOBILE CAREER</h1></div></div>
+ <span class="tag">H2H • LIFETIME</span>
+</header>
+<section class="hero">
+ <h2>YOUR ALL-TIME H2H RECORD</h2><p>Every match counts. Build your career history one game at a time.</p>
+ <div class="stats">
+  <div class="stat"><small>MATCHES</small><strong id="matches">0</strong></div>
+  <div class="stat"><small>WINS</small><strong class="green" id="wins">0</strong></div>
+  <div class="stat"><small>WIN RATE</small><strong id="winrate">0%</strong></div>
+  <div class="stat"><small>GOALS SCORED</small><strong class="gold" id="goals">0</strong></div>
+ </div>
+</section>
+<div class="tabs">
+ <button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="add">Add match</button><button class="tab" data-tab="history">Match history</button><button class="tab" data-tab="insights">Insights</button><button class="tab" data-tab="backup">Backup</button>
+</div>
+<section id="overview" class="view">
+ <div class="panel">
+  <div class="panel-head"><h3>Career record</h3><span class="muted small" id="recordLine">0W · 0D · 0L</span></div>
+  <div class="stats" style="margin-top:0">
+   <div class="stat"><small>DRAWS</small><strong class="gold" id="draws">0</strong></div><div class="stat"><small>LOSSES</small><strong class="red" id="losses">0</strong></div><div class="stat"><small>CONCEDED</small><strong id="conceded">0</strong></div><div class="stat"><small>GOAL DIFFERENCE</small><strong id="gd">0</strong></div>
+  </div>
+  <div class="barwrap"><span id="winbar" style="width:0;background:#45e0a0"></span><span id="drawbar" style="width:0;background:#f6c85f"></span><span id="lossbar" style="width:0;background:#ff7181"></span></div>
+  <div class="legend"><span><i class="dot" style="background:#45e0a0"></i>Wins</span><span><i class="dot" style="background:#f6c85f"></i>Draws</span><span><i class="dot" style="background:#ff7181"></i>Losses</span></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Recent form</h3><span class="muted small">Last 5 matches</span></div><div id="formStrip" class="muted small">No matches recorded yet.</div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Latest matches</h3><button class="btn secondary" data-goto="history">View all</button></div><div id="latest"></div>
+ </div>
+</section>
+<section id="add" class="view hidden">
+ <div class="panel">
+  <div class="panel-head"><h3>Log a H2H match</h3><span class="tag">MANUAL ENTRY</span></div>
+  <form id="matchForm">
+   <div class="formgrid">
+    <div class="field"><label for="date">MATCH DATE</label><input id="date" type="date" required></div>
+    <div class="field"><label for="season">SEASON / EVENT (OPTIONAL)</label><input id="season" placeholder="e.g. FC Mobile 26"></div>
+    <div class="field"><label for="mygoals">YOUR GOALS</label><input id="mygoals" type="number" min="0" max="99" inputmode="numeric" placeholder="0" required></div>
+    <div class="field"><label for="oppgoals">OPPONENT GOALS</label><input id="oppgoals" type="number" min="0" max="99" inputmode="numeric" placeholder="0" required></div>
+    <div class="field full"><label for="opponent">OPPONENT NAME / USERNAME (OPTIONAL)</label><input id="opponent" maxlength="60" placeholder="Opponent username"></div>
+    <div class="field full"><label for="notes">NOTES (OPTIONAL)</label><input id="notes" maxlength="160" placeholder="Comeback, penalties, formation..."></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit">＋ Save match</button><button class="btn secondary" type="reset">Clear form</button></div>
+   <p class="hint">Result is calculated automatically from your score. Matches are saved on this device.</p>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Read a match screenshot</h3><span class="tag">BETA OCR</span></div>
+  <div class="field"><label for="shot">UPLOAD MATCH RESULT SCREENSHOT</label><input id="shot" type="file" accept="image/*"></div>
+  <div id="ocrStatus" class="hint">Choose a clear screenshot. OCR may misread scores, so check the numbers before saving.</div>
+  <div class="actions"><button id="readShot" class="btn secondary" type="button" disabled>Read screenshot</button></div>
+  <img id="preview" class="hidden" alt="Selected screenshot preview" style="width:100%;max-height:230px;object-fit:contain;border-radius:12px;margin-top:12px">
+  <p class="hint">Screenshot reading uses Tesseract.js from a public CDN and requires internet access. Your screenshot is processed in this browser and is not uploaded to a tracker account.</p>
+ </div>
+</section>
+<section id="history" class="view hidden">
+ <div class="panel">
+  <div class="panel-head"><h3>All H2H matches</h3><span id="historyCount" class="muted small">0 matches</span></div>
+  <div class="field" style="margin-bottom:10px"><label for="filter">FILTER MATCHES</label><select id="filter"><option value="all">All results</option><option value="W">Wins</option><option value="D">Draws</option><option value="L">Losses</option></select></div>
+  <div id="historyList"></div>
+ </div>
+</section>
+<section id="insights" class="view hidden">
+ <div class="panel"><h3>Performance insights</h3><div class="stats">
+  <div class="stat"><small>WIN STREAK (CURRENT)</small><strong id="currentStreak">0</strong></div><div class="stat"><small>BEST WIN STREAK</small><strong class="green" id="bestStreak">0</strong></div><div class="stat"><small>CLEAN SHEETS</small><strong id="cleanSheets">0</strong></div><div class="stat"><small>AVG. GOALS / MATCH</small><strong id="avgGoals">0</strong></div>
+ </div></div>
+ <div class="panel"><h3>Season breakdown</h3><div id="seasons" class="muted small" style="margin-top:12px">No season data yet.</div></div>
+ <div class="panel"><h3>Lifetime notes</h3><p class="muted small">Statistics are calculated from the matches you have entered. Add older matches to build a more complete lifetime record. There is no official account sync in this first version.</p></div>
+</section>
+<section id="backup" class="view hidden">
+ <div class="panel"><h3>Protect your career data</h3><p class="muted small">Export a JSON backup regularly. Import it later on this or another device to restore your matches.</p>
+  <div class="actions"><button class="btn" id="exportJson">Download backup (.json)</button><button class="btn secondary" id="exportCsv">Export matches (.csv)</button></div>
+  <div class="field" style="margin-top:18px"><label for="importFile">RESTORE FROM JSON BACKUP</label><input id="importFile" type="file" accept="application/json,.json"></div>
+  <div class="actions"><button class="btn secondary" id="importBtn" disabled>Import backup</button></div>
+ </div>
+ <div class="panel"><h3>Danger zone</h3><p class="muted small">Permanently clear all match data stored by this app on this browser.</p><button id="clearAll" class="btn danger">Delete all career data</button></div>
+ <div class="panel"><h3>About this version</h3><p class="muted small">FC Mobile Career Tracker · H2H edition · v1.0. Data is stored in this browser using local storage. Clearing browser data or uninstalling the app may remove records. Keep backups.</p></div>
+</section>
+<div class="footer">MADE FOR YOUR FC MOBILE LEGACY · BACK UP YOUR DATA REGULARLY</div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+const KEY='fcm_h2h_matches_v1';
+let matches=load(), selectedImage=null, importData=null;
+const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(matches))}
+function result(m){return m.mine>m.theirs?'W':m.mine<m.theirs?'L':'D'}
+function sorted(){return [...matches].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created)}
+function pct(n,total){return total?Math.round(n/total*100):0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
+function row(m){const r=result(m);return `<div class="record"><div><div><span class="result ${r}">${r==='W'?'WIN':r==='D'?'DRAW':'LOSS'}</span> <span class="muted small">${esc(m.date)}</span></div><div style="font-weight:750;margin-top:5px">${esc(m.opponent||'Opponent')}</div><div class="muted small">${esc(m.season||'')}${m.notes?' · '+esc(m.notes):''}</div></div><div style="text-align:right"><div class="score">${m.mine} – ${m.theirs}</div><button class="small muted" data-delete="${m.id}" style="background:none;border:0;padding:5px 0">Delete</button></div></div>`}
+function render(){
+ const total=matches.length,w=matches.filter(m=>result(m)==='W').length,d=matches.filter(m=>result(m)==='D').length,l=total-w-d;
+ const gf=matches.reduce((s,m)=>s+m.mine,0),ga=matches.reduce((s,m)=>s+m.theirs,0);
+ $('matches').textContent=total;$('wins').textContent=w;$('winrate').textContent=pct(w,total)+'%';$('goals').textContent=gf;
+ $('draws').textContent=d;$('losses').textContent=l;$('conceded').textContent=ga;$('gd').textContent=(gf-ga>0?'+':'')+(gf-ga);
+ $('recordLine').textContent=`${w}W · ${d}D · ${l}L`;
+ $('winbar').style.width=pct(w,total)+'%';$('drawbar').style.width=pct(d,total)+'%';$('lossbar').style.width=pct(l,total)+'%';
+ const recent=sorted().slice(0,5);$('formStrip').innerHTML=recent.length?recent.map(m=>`<span class="result ${result(m)}" style="margin:3px">${result(m)}</span>`).join(''):'No matches recorded yet.';
+ $('latest').innerHTML=sorted().slice(0,3).map(row).join('')||'<div class="empty"><b>Your story starts here.</b>Log your first H2H match to see it here.</div>';
+ $('historyCount').textContent=`${total} match${total===1?'':'es'}`;
+ $('historyList').innerHTML=sorted().filter(m=>$('filter').value==='all'||result(m)===$('filter').value).map(row).join('')||'<div class="empty"><b>No matches found.</b>Try another filter or add a match.</div>';
+ let current=0;for(const m of sorted()){if(result(m)==='W')current++;else break}
+ let best=0,run=0;for(const m of [...matches].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created)){if(result(m)==='W'){run++;best=Math.max(best,run)}else run=0}
+ $('currentStreak').textContent=current;$('bestStreak').textContent=best;
+ $('cleanSheets').textContent=matches.filter(m=>m.theirs===0).length;$('avgGoals').textContent=total?(gf/total).toFixed(2):'0';
+ const groups={};for(const m of matches){const k=m.season?.trim()||'Unassigned season';(groups[k]??=[]).push(m)}
+ $('seasons').innerHTML=Object.keys(groups).length?Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,arr])=>{let sw=arr.filter(m=>result(m)==='W').length,sd=arr.filter(m=>result(m)==='D').length,sl=arr.length-sw-sd;return `<div class="record"><div><b>${esc(name)}</b><div class="muted small">${arr.length} matches · ${sw}W ${sd}D ${sl}L</div></div><b>${pct(sw,arr.length)}% wins</b></div>`}).join(''):'No season data yet.';
+}
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.goto)));
+$('date').value=new Date().toISOString().slice(0,10);
+$('matchForm').addEventListener('submit',e=>{e.preventDefault();const mine=Number($('mygoals').value),theirs=Number($('oppgoals').value);if(!Number.isInteger(mine)||!Number.isInteger(theirs)||mine<0||theirs<0)return;
+ matches.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:$('date').value,mine,theirs,opponent:$('opponent').value.trim(),season:$('season').value.trim(),notes:$('notes').value.trim(),created:Date.now()});save();render();e.target.reset();$('date').value=new Date().toISOString().slice(0,10);toast('Match saved to your career!');showTab('overview')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b&&confirm('Delete this match from your history?')){matches=matches.filter(m=>m.id!==b.dataset.delete);save();render();toast('Match deleted')}});
+$('filter').addEventListener('change',render);
+$('shot').addEventListener('change',e=>{const f=e.target.files[0];selectedImage=f||null;$('readShot').disabled=!f;if(f){$('preview').src=URL.createObjectURL(f);$('preview').classList.remove('hidden');$('ocrStatus').textContent='Screenshot ready. Tap Read screenshot.'}});
+$('readShot').addEventListener('click',async()=>{if(!selectedImage)return;$('readShot').disabled=true;$('ocrStatus').textContent='Loading OCR engine…';try{if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+ $('ocrStatus').textContent='Reading image… this may take a moment.';const out=await Tesseract.recognize(selectedImage,'eng');const txt=out.data.text;const pairs=[...txt.matchAll(/\b(\d{1,2})\s*[-:]\s*(\d{1,2})\b/g)].map(x=>[Number(x[1]),Number(x[2])]).filter(x=>x[0]<=30&&x[1]<=30);
+ if(pairs.length){const p=pairs.sort((a,b)=>Math.abs(b[0]-b[1])-Math.abs(a[0]-a[1]))[0];$('mygoals').value=p[0];$('oppgoals').value=p[1];showTab('add');$('ocrStatus').textContent=`Possible score found: ${p[0]} – ${p[1]}. Verify it and the match date, then tap Save match.`;toast('Score suggestion filled — please verify')}else{$('ocrStatus').textContent='Could not confidently find a score. Please enter it manually.'}
+ }catch(err){$('ocrStatus').textContent='OCR could not run. Check your internet connection or enter the score manually.'}finally{$('readShot').disabled=false}});
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportJson').onclick=()=>download('fc-mobile-career-backup.json',JSON.stringify({app:'FC Mobile Career Tracker',version:1,exportedAt:new Date().toISOString(),matches},null,2),'application/json');
+$('exportCsv').onclick=()=>{const cols=['date','mine','theirs','result','opponent','season','notes'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download('fc-mobile-h2h-matches.csv',[cols.join(','),...sorted().map(m=>cols.map(c=>q(c==='result'?result(m):m[c])).join(','))].join('\n'),'text/csv')};
+$('importFile').onchange=async e=>{const f=e.target.files[0]
